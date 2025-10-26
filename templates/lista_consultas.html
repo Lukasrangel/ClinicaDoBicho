@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+<div id="calendar"></div>
+
+<h1> Consultas </h1>
+<button class="btn btn-primary mb-3"
+onclick="window.location.href='{% url 'agendar_consulta'%}'"> Agendar Consulta</button>
+
+<table class="table table-striped" >
+    <thead>
+        <tr>
+            <th>Animal</th>
+            <th>Dono</th>
+            <th>Veterinário</th>
+            <th>data</th>
+            <th>Motivo</th>
+            
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for consulta in consultas %}
+            <tr>
+                <td>{{ consulta.animal.nome }}</td>
+                <td>{{ consulta.animal.dono }}</td>
+                <td> {{ consulta.veterinario.nome }}</td>
+                <td> {{ consulta.data|date:'d/m/Y H:i'}}</td>
+                <td> {{consulta.motivo}}</td>
+                
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="5"> Nenhuma consulta cadastrada </td>
+            </tr>
+
+
+        {% endfor %}
+    </tbody>
+
+
+</table>
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var calendarEl = document.getElementById('calendar');
+      var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        locale: 'pt-br',
+
+        nowIndicator: true, 
+        expandRows: true, // expande as linhas para ocupar todo o espaço
+
+
+        events: '/eventos/',  // sua rota Django que retorna JSON
+
+        // Configurações de horário
+        slotMinTime: '08:00:00',
+        slotMaxTime: '17:00:00',
+        slotDuration: '01:00:00',
+        slotLabelInterval: '01:00', // rótulo a cada hora
+        allDaySlot: false,  // não mostra a coluna de todos os dias
+
+
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+        },
+
+        // Horário de trabalho (excluindo almoço)
+        businessHours: [
+            { daysOfWeek: [1, 2, 3, 4, 5], startTime: '08:00', endTime: '12:00' },
+            { daysOfWeek: [1, 2, 3, 4, 5], startTime: '13:00', endTime: '17:00' }
+        ],
+
+        weekends: false, // não mostra sábado e domingo
+
+        editable: true,
+        eventOverlap: false,
+        selectable: true,
+        selectMirror: true,
+
+        // Bloquear datas passadas
+        // validRange: {
+        //     start: new Date().toISOString().split('T')[0] // Data atual em formato YYYY-MM-DD
+        // },
+
+        dateClick: function(info) {
+            alert("Você clicou em: " + info.dateStr);
+        },  
+
+        eventClick: function(info) {
+            alert("Evento: " + info.event.title);
+        }
+
+      });
+      
+      calendar.render();
+    });
+
+
+    // Abre modal para ver detalhes da consulta
+    
+  </script> 
+{% endblock %}
